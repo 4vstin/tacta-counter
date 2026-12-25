@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tacta Counter" />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0e14'/%3E%3Ccircle cx='58' cy='58' r='22' fill='%23ef4444'/%3E%3Ccircle cx='122' cy='58' r='22' fill='%233b82f6'/%3E%3Ccircle cx='58' cy='122' r='22' fill='%23eab308'/%3E%3Ccircle cx='122' cy='122' r='22' fill='%2322c55e'/%3E%3Ctext x='90' y='101' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' font-size='34' fill='%23ffffff'%3E63%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0e14'/%3E%3Ccircle cx='58' cy='58' r='22' fill='%23ef4444'/%3E%3Ccircle cx='122' cy='58' r='22' fill='%233b82f6'/%3E%3Ccircle cx='58' cy='122' r='22' fill='%23eab308'/%3E%3Ccircle cx='122' cy='122' r='22' fill='%2322c55e'/%3E%3Ctext x='90' y='101' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' font-size='34' fill='%23ffffff'%3E63%3C/text%3E%3C/svg%3E" />
+  <title>TACTA — Tabletop Scoreboard</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       Zero external dependencies, 100% offline-ready, iPhone-optimized.
+       ========================================================================== */
+    :root {
+      --bg-base: #090b10;
+      --bg-surface: #121620;
+      --bg-surface-2: #1a202e;
+      --bg-elevated: #232b3d;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #eab308;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+
+      --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-stack);
+      font-size: 16px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       SCREEN 1: SETUP SCREEN
+       ========================================================================== */
+    .setup-screen {
+      min-height: 100dvh;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: calc(var(--safe-top) + 18px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 28px) calc(var(--safe-left) + 16px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .setup-header {
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .resume-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.16));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .resume-info strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+
+    /* Tactile Deduction Controls (Column Mode: 2x2 for -1/-2/-3/-4 + full-width +1 bar) */
+    .controls-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .ctrl-btn {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+
+    .ctrl-btn.deduct {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .ctrl-btn.deduct:active:not(:disabled) {
+      transform: scale(0.92);
+      background: var(--p-color);
+      color: var(--p-text);
+      border-color: var(--p-color);
+    }
+
+    .ctrl-btn.add {
+      grid-column: 1 / -1;
+      min-height: 36px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.9rem;
+    }
+
+    .ctrl-btn.add:active:not(:disabled) {
+      transform: scale(0.96);
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    /* Compact Landscape Short-Height Tweaks (e.g. iPhone Landscape 375px-430px tall) */
+    @media (max-height: 460px) {
+      .game-header {
+        min-height: 42px;
+        padding-top: calc(var(--safe-top) + 3px);
+        padding-bottom: 3px;
+      }
+      .scoreboard-grid {
+        gap: 6px;
+        padding-top: 6px;
+        padding-bottom: calc(var(--safe-bottom) + 6px);
+      }
+      .player-area {
+        padding: 8px 8px 7px;
+      }
+      .score-num {
+        font-size: clamp(2.6rem, 10vh, 4.8rem);
+      }
+      .covered-sub {
+        margin-top: 2px;
+        font-size: 0.7rem;
+      }
+      .ctrl-btn {
+        min-height: 40px;
+        font-size: 0.96rem;
+      }
+      .ctrl-btn.add {
+        min-height: 30px;
+        font-size: 0.84rem;
+      }
+    }
+
+    .color-chip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 2px solid transparent;
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+      text-align: left;
+    }
+
+    .color-chip:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .color-chip.selected {
+      background: var(--chip-tint);
+      border-color: var(--chip-color);
+      box-shadow: 0 0 0 1px var(--chip-color) inset;
+    }
+
+    .chip-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--chip-color);
+      color: var(--chip-text, #fff);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .chip-text-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .chip-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-symbol-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .name-edit-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #60a5fa;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .custom-names-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .custom-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .custom-name-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .custom-name-input {
+      flex: 1;
+      height: 38px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .custom-name-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Deck Size Segmented Control */
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-base);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .seg-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background-color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .seg-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .seg-sub {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .custom-dots-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .custom-dots-row label {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .custom-dots-input {
+      width: 90px;
+      height: 36px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    /* Toggle Rows */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .toggle-desc {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-full);
+      transition: background-color 0.2s ease;
+      border: 1px solid var(--border-strong);
+    }
+
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: transform 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .switch input:checked + .switch-slider {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(20px);
+    }
+
+    .btn-cta {
+      width: 100%;
+      min-height: 54px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(59, 130, 246, 0.35);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .btn-cta:active:not(:disabled) {
+      transform: scale(0.98);
+      background: var(--accent-hover);
+    }
+
+    /* ==========================================================================
+       SCREEN 2: FULL-VIEWPORT ADAPTIVE TABLETOP SCOREBOARD
+       ========================================================================== */
+    .game-screen {
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    /* Compact Single-Row Header */
+    .game-header {
+      flex-shrink: 0;
+      background: rgba(9, 11, 16, 0.94);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 10px) 6px calc(var(--safe-left) + 10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 50px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #fff;
+    }
+
+    .round-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hdr-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      position: relative;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+
+    .hdr-btn.icon-only {
+      width: 36px;
+      padding: 0;
+    }
+
+    .hdr-btn:active:not(:disabled) {
+      transform: scale(0.93);
+    }
+
+    .hdr-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .hdr-btn.wake-active {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: rgba(234, 179, 8, 0.5);
+      color: #fde047;
+    }
+
+    .hdr-btn.finish-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .hdr-label {
+      display: none;
+    }
+
+    @media (min-width: 580px) {
+      .hdr-label {
+        display: inline;
+      }
+      .hdr-btn.icon-only {
+        width: auto;
+        padding: 0 10px;
+      }
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ==========================================================================
+       ADAPTIVE SCOREBOARD GRID
+       ========================================================================== */
+    .scoreboard-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 8px;
+      padding: 8px calc(var(--safe-right) + 8px) calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 8px);
+    }
+
+    /* --- 2-4 PLAYERS: HORIZONTAL COLUMNS ON LANDSCAPE / TABLET / DESKTOP --- */
+    .scoreboard-grid.players-2 {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    .scoreboard-grid.players-3 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    .scoreboard-grid.players-4 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    /* --- NARROW PORTRAIT iPHONE OVERRIDES FOR 3-4 PLAYERS --- */
+    @media (max-width: 579px) and (orientation: portrait) {
+      .scoreboard-grid.players-3 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: 1fr 1fr;
+      }
+      .scoreboard-grid.players-3 .player-area:nth-child(3) {
+        grid-column: 1 / -1;
+      }
+      .scoreboard-grid.players-4 {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: 1fr 1fr;
+      }
+    }
+
+    /* --- 5-6 PLAYERS: ALWAYS VERTICAL STACK --- */
+    .scoreboard-grid.players-5,
+    .scoreboard-grid.players-6 {
+      grid-template-columns: 1fr;
+      grid-auto-rows: 1fr;
+      gap: 7px;
+    }
+
+    /* ==========================================================================
+       RICH COLOR-TINTED PLAYER AREA (COLUMN MODE: 2-4 PLAYERS)
+       ========================================================================== */
+    .player-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(180deg, var(--p-tint-top) 0%, var(--p-tint-bot) 100%),
+        #11151f;
+      border: 2px solid var(--p-border);
+      box-shadow:
+        inset 0 2px 0 var(--p-highlight),
+        0 4px 16px rgba(0, 0, 0, 0.4);
+      padding: 12px 10px 10px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .player-id-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .symbol-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--p-color);
+      color: var(--p-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .player-name {
+      font-size: clamp(0.92rem, 2.2vw, 1.15rem);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badges-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .leader-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: rgba(250, 204, 21, 0.22);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      color: #fef08a;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .match-pill {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+    }
+
+    /* MASSIVE ACROSS-THE-TABLE SCORE HERO */
+    .score-hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 0;
+      padding: 4px 0;
+    }
+
+    .score-num-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-num {
+      font-size: clamp(3.6rem, 11vw, 7.2rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      text-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.65),
+        0 1px 3px rgba(0, 0, 0, 0.8);
+      transition: transform 0.12s ease;
+    }
+
+    .score-num.hidden-score {
+      color: rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.08em;
+    }
+
+    @keyframes scorePopDeduct {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14); color: #fecaca; }
+      100% { transform: scale(1); color: #ffffff; }
+    }
+
+    @keyframes scorePopAdd {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14); color: #bbf7d0; }
+      100% { transform: scale(1); color: #ffffff; }
+    }
+
+    .pop-deduct {
+      animation: scorePopDeduct 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pop-add {
+      animation: scorePopAdd 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Floating Delta Badge */
+    .delta-float {
+      position: absolute;
+      right: -36px;
+      top: 4px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      pointer-events: none;
+      animation: floatUpFade 0.85s ease-out forwards;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .delta-float.neg {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .delta-float.pos {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+      18% { opacity: 1; transform: translateY(-2px) scale(1.06); }
+      75% { opacity: 1; transform: translateY(-14px) scale(1); }
+      100% { opacity: 0; transform: translateY(-24px) scale(0.95); }
+    }
+
+    .covered-sub {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.72);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 9px;
+      border-radius: var(--radius-full);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tactile Deduction Controls (Column Mode) */
+    .controls-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 0.78fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .ctrl-btn {
+      min-height: 46px;
+      border-radius: var(--radius-sm);
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.1s ease;
+    }
+
+    .ctrl-btn.deduct {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .ctrl-btn.deduct:active:not(:disabled) {
+      transform: scale(0.92);
+      background: var(--p-color);
+      color: var(--p-text);
+      border-color: var(--p-color);
+    }
+
+    .ctrl-btn.add {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px dashed rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.92rem;
+    }
+
+    .ctrl-btn.add:active:not(:disabled) {
+      transform: scale(0.92);
+      background: rgba(34, 197, 94, 0.35);
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+
+    /* Compact Landscape Short-Height Tweaks (e.g. iPhone Landscape 375px-430px tall) */
+    @media (max-height: 460px) {
+      .game-header {
+        min-height: 42px;
+        padding-top: calc(var(--safe-top) + 3px);
+        padding-bottom: 3px;
+      }
+      .scoreboard-grid {
+        gap: 6px;
+        padding-top: 6px;
+        padding-bottom: calc(var(--safe-bottom) + 6px);
+      }
+      .player-area {
+        padding: 8px 8px 7px;
+      }
+      .score-num {
+        font-size: clamp(2.8rem, 11vh, 5.2rem);
+      }
+      .covered-sub {
+        margin-top: 2px;
+        font-size: 0.7rem;
+      }
+      .ctrl-btn {
+        min-height: 40px;
+        font-size: 0.96rem;
+      }
+    }
+
+    /* ==========================================================================
+       5-6 PLAYER VERTICAL STACK MODE (HORIZONTAL ROW LAYOUT INSIDE EACH CARD)
+       ========================================================================== */
+    .scoreboard-grid.players-5 .player-area,
+    .scoreboard-grid.players-6 .player-area {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      gap: 10px;
+    }
+
+    .scoreboard-grid.players-5 .player-top,
+    .scoreboard-grid.players-6 .player-top {
+      flex: 1 1 28%;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .scoreboard-grid.players-5 .score-hero,
+    .scoreboard-grid.players-6 .score-hero {
+      flex: 0 0 auto;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    .scoreboard-grid.players-5 .score-num,
+    .scoreboard-grid.players-6 .score-num {
+      font-size: clamp(2.5rem, 8vw, 3.6rem);
+    }
+
+    .scoreboard-grid.players-5 .covered-sub,
+    .scoreboard-grid.players-6 .covered-sub {
+      margin-top: 2px;
+      font-size: 0.68rem;
+      padding: 1px 6px;
+    }
+
+    .scoreboard-grid.players-5 .controls-group,
+    .scoreboard-grid.players-6 .controls-group {
+      flex: 0 0 auto;
+      width: auto;
+      grid-template-columns: repeat(4, minmax(36px, 48px)) minmax(34px, 44px);
+      gap: 4px;
+    }
+
+    .scoreboard-grid.players-5 .ctrl-btn,
+    .scoreboard-grid.players-6 .ctrl-btn {
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    .scoreboard-grid.players-5 .ctrl-btn.add,
+    .scoreboard-grid.players-6 .ctrl-btn.add {
+      grid-column: auto;
+      min-height: 44px;
+      font-size: 0.86rem;
+    }
+
+    .scoreboard-grid.players-5 .ctrl-btn,
+    .scoreboard-grid.players-6 .ctrl-btn {
+      min-height: 44px;
+      font-size: 0.96rem;
+    }
+
+    .scoreboard-grid.players-5 .delta-float,
+    .scoreboard-grid.players-6 .delta-float {
+      right: -28px;
+      top: -4px;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       TRANSIENT TOAST
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      top: calc(var(--safe-top) + 56px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast-container.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-pill {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .toast-undo-link {
+      color: #60a5fa;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    /* ==========================================================================
+       MODALS & BOTTOM SHEETS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rule-note {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 24px 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .history-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .revert-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* End of Round Standings */
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.22), rgba(59, 130, 246, 0.18));
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .winner-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+
+    .winner-name {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    .standings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .standing-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, var(--row-tint) 0%, var(--bg-surface-2) 100%);
+      border-left: 4px solid var(--row-color);
+    }
+
+    .standing-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+    }
+
+    .rank-num {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.65);
+      width: 22px;
+    }
+
+    .standing-score {
+      font-size: 1.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .race-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .race-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg-base);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+    }
+
+    .footer-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====================================================================
+       1. SETUP SCREEN
+       ==================================================================== -->
+  <section id="setupScreen" class="setup-screen">
+    <header class="setup-header">
+      <h1 class="brand-title">TACTA</h1>
+      <p class="brand-subtitle">63-Dot Tabletop Deduction Scoreboard</p>
+    </header>
+
+    <!-- Resume Saved Game Banner -->
+    <div id="resumeBanner" class="resume-banner hidden">
+      <div class="resume-info">
+        <strong>Saved Game in Progress</strong>
+        <span id="resumeSummary">Round 1 · 4 players · 0 moves</span>
+      </div>
+      <div class="resume-actions">
+        <button id="btnResumeGame" class="btn-sm btn-primary-sm" type="button">Resume Game</button>
+        <button id="btnDiscardSaved" class="btn-sm btn-ghost-sm" type="button">Discard</button>
+      </div>
+    </div>
+
+    <!-- 7-Color Selector (Max 6 Active) -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title">Select Colors (2–6)</h2>
+        <button id="btnToggleNames" class="name-edit-toggle" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span id="toggleNamesLabel">Edit Names</span>
+        </button>
+      </div>
+      <div id="colorGrid" class="color-grid"></div>
+      <div id="customNamesList" class="custom-names-list hidden"></div>
+    </div>
+
+    <!-- Deck Size Presets -->
+    <div class="section-card">
+      <div class="section-header">
+        <h2 class="section-title">Starting Dots</h2>
+        <span class="section-hint">Deck size per player</span>
+      </div>
+      <div class="segmented-control" id="deckSizeControl">
+        <button type="button" class="seg-btn active" data-dots="63">
+          <span class="seg-title">63</span>
+          <span class="seg-sub">3 Suits</span>
+        </button>
+        <button type="button" class="seg-btn" data-dots="42">
+          <span class="seg-title">42</span>
+          <span class="seg-sub">2 Suits</span>
+        </button>
+        <button type="button" class="seg-btn" data-dots="21">
+          <span class="seg-title">21</span>
+          <span class="seg-sub">1 Suit</span>
+        </button>
+        <button type="button" class="seg-btn" data-dots="custom">
+          <span class="seg-title">Custom</span>
+          <span class="seg-sub">Any #</span>
+        </button>
+      </div>
+      <div id="customDotsRow" class="custom-dots-row hidden">
+        <label for="customDotsInput">Custom starting dots:</label>
+        <input id="customDotsInput" class="custom-dots-input" type="number" min="1" max="999" value="63" />
+      </div>
+    </div>
+
+    <!-- Match Options -->
+    <div class="section-card">
+      <h2 class="section-title">Match Options</h2>
+      <div class="toggle-list">
+        <label class="toggle-row">
+          <div class="toggle-text">
+            <span class="toggle-label">Hide Live Scores</span>
+            <span class="toggle-desc">Spoiler-free mode to prevent table dogpiling</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="optHideScores" />
+            <span class="switch-slider"></span>
+          </div>
+        </label>
+        <label class="toggle-row">
+          <div class="toggle-text">
+            <span class="toggle-label">Race to 100 (Multi-Round)</span>
+            <span class="toggle-desc">Track cumulative scores across rounds</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="optRaceTo100" />
+            <span class="switch-slider"></span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <button id="btnStartGame" class="btn-cta" type="button" disabled>Start Game</button>
+  </section>
+
+  <!-- ====================================================================
+       2. LIVE TABLETOP SCOREBOARD SCREEN
+       ==================================================================== -->
+  <section id="gameScreen" class="game-screen hidden">
+    <header class="game-header">
+      <div class="header-brand">
+        <span class="header-title">TACTA</span>
+        <span class="round-pill" id="headerRoundBadge">R1</span>
+      </div>
+      <div class="header-controls">
+        <button id="btnUndo" class="hdr-btn icon-only" type="button" title="Undo Last Move" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+          <span class="hdr-label">Undo</span>
+        </button>
+        <button id="btnOpenHistory" class="hdr-btn icon-only" type="button" title="Move Log">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          <span class="hdr-label">Log</span>
+          <span id="historyBadgeDot" class="badge-dot hidden"></span>
+        </button>
+        <button id="btnToggleHide" class="hdr-btn icon-only" type="button" title="Hide/Show Live Scores"></button>
+        <button id="btnWakeLock" class="hdr-btn icon-only" type="button" title="Keep Screen Awake">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <span class="hdr-label">Awake</span>
+        </button>
+        <button id="btnFinishMenu" class="hdr-btn finish-btn" type="button">Finish</button>
+      </div>
+    </header>
+
+    <!-- Adaptive Scoreboard Grid -->
+    <main id="scoreboardGrid" class="scoreboard-grid"></main>
+  </section>
+
+  <!-- ====================================================================
+       TRANSIENT TOAST
+       ==================================================================== -->
+  <div id="toastContainer" class="toast-container" aria-live="polite">
+    <div class="toast-pill">
+      <span id="toastMessage"></span>
+      <button id="toastUndoBtn" class="toast-undo-link hidden" type="button">Undo</button>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       3. MOVE HISTORY LOG MODAL
+       ==================================================================== -->
+  <div id="historyModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title">Move History</h3>
+        <button id="btnCloseHistory" class="hdr-btn icon-only" type="button" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="rule-note">
+          Tap <strong>Revert</strong> on any past entry to remove it and cleanly recalculate all scores from the starting total.
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       4. END OF ROUND / FINISH MODAL
+       ==================================================================== -->
+  <div id="revealModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 class="modal-title" id="revealTitle">Round 1 Results</h3>
+        <button id="btnCloseReveal" class="hdr-btn icon-only" type="button" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="revealBody"></div>
+      <div class="modal-footer">
+        <button id="btnNextRound" class="btn-cta" type="button">Next Round</button>
+        <div class="footer-btn-row">
+          <button id="btnRematch" class="btn-modal btn-secondary" type="button">Rematch</button>
+          <button id="btnNewSetup" class="btn-modal btn-secondary" type="button">New Setup</button>
+        </div>
+        <button id="btnContinuePlaying" class="btn-modal btn-danger" type="button" style="background:transparent; border-color:var(--border-subtle); color:var(--text-secondary);">Resume Current Round</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       TACTA TABLETOP DEDUCTION SCOREBOARD — APPLICATION LOGIC
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tacta_tabletop_v2';
+
+      // 7 Selectable Tacta Colors (up to 6 active players) with high-contrast dark tints & geometric symbols
+      const TACTA_COLORS = [
+        {
+          id: 'red', name: 'Red', hex: '#ef4444', text: '#ffffff',
+          tintTop: 'rgba(220, 38, 38, 0.42)', tintBot: 'rgba(127, 29, 29, 0.24)',
+          border: 'rgba(248, 113, 113, 0.72)', highlight: 'rgba(254, 202, 202, 0.28)',
+          symbolName: 'Circle',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>'
+        },
+        {
+          id: 'blue', name: 'Blue', hex: '#3b82f6', text: '#ffffff',
+          tintTop: 'rgba(37, 99, 235, 0.44)', tintBot: 'rgba(30, 58, 138, 0.26)',
+          border: 'rgba(96, 165, 250, 0.72)', highlight: 'rgba(191, 219, 254, 0.28)',
+          symbolName: 'Triangle',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,3 22,20 2,20"/></svg>'
+        },
+        {
+          id: 'green', name: 'Green', hex: '#22c55e', text: '#052e16',
+          tintTop: 'rgba(22, 163, 74, 0.42)', tintBot: 'rgba(20, 83, 45, 0.24)',
+          border: 'rgba(74, 222, 128, 0.7)', highlight: 'rgba(187, 247, 208, 0.28)',
+          symbolName: 'Square',
+          symbolSvg: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>'
+        },
+        {
+          id: 'yellow', name: 'Yellow', hex: '#eab308', text: '#1c1917',
+          tintTop: 'rgba(202, 138, 4, 0.44)', tintBot: 'rgba(113, 63, 18, 0.28)',
+          border: 'rgba(250, 204, 21, 0.85)', highlight: 'rgba(254, 240, 138, 0.34)',
+          symbolName: 'Diamond',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 22,12 12,22 2,12"/></svg>'
+        },
+        {
+          id: 'orange', name: 'Orange', hex: '#f97316', text: '#1c1917',
+          tintTop: 'rgba(234, 88, 12, 0.44)', tintBot: 'rgba(124, 45, 18, 0.28)',
+          border: 'rgba(251, 146, 60, 0.82)', highlight: 'rgba(254, 215, 170, 0.32)',
+          symbolName: 'Star',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15,9 22,9.5 16.8,14.2 18.4,21.5 12,17.8 5.6,21.5 7.2,14.2 2,9.5 9,9"/></svg>'
+        },
+        {
+          id: 'pink', name: 'Pink', hex: '#ec4899', text: '#ffffff',
+          tintTop: 'rgba(219, 39, 119, 0.42)', tintBot: 'rgba(131, 24, 67, 0.24)',
+          border: 'rgba(244, 114, 182, 0.74)', highlight: 'rgba(251, 207, 232, 0.28)',
+          symbolName: 'Hexagon',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/></svg>'
+        },
+        {
+          id: 'purple', name: 'Purple', hex: '#a855f7', text: '#ffffff',
+          tintTop: 'rgba(147, 51, 234, 0.44)', tintBot: 'rgba(88, 28, 135, 0.26)',
+          border: 'rgba(192, 132, 252, 0.74)', highlight: 'rgba(233, 213, 255, 0.28)',
+          symbolName: 'Ring',
+          symbolSvg: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4"><circle cx="12" cy="12" r="7"/></svg>'
+        }
+      ];
+
+      // Setup State
+      let setupSelectedIds = ['red', 'blue', 'yellow', 'green'];
+      let setupCustomNames = {};
+      let setupShowNames = false;
+      let setupDeckMode = '63';
+
+      // Active Game State
+      let gameState = null;
+      let toastTimer = null;
+      let wakeLockSentinel = null;
+
+      // DOM References
+      const els = {
+        setupScreen: document.getElementById('setupScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        resumeBanner: document.getElementById('resumeBanner'),
+        resumeSummary: document.getElementById('resumeSummary'),
+        btnResumeGame: document.getElementById('btnResumeGame'),
+        btnDiscardSaved: document.getElementById('btnDiscardSaved'),
+        colorGrid: document.getElementById('colorGrid'),
+        btnToggleNames: document.getElementById('btnToggleNames'),
+        toggleNamesLabel: document.getElementById('toggleNamesLabel'),
+        customNamesList: document.getElementById('customNamesList'),
+        deckSizeControl: document.getElementById('deckSizeControl'),
+        customDotsRow: document.getElementById('customDotsRow'),
+        customDotsInput: document.getElementById('customDotsInput'),
+        optHideScores: document.getElementById('optHideScores'),
+        optRaceTo100: document.getElementById('optRaceTo100'),
+        btnStartGame: document.getElementById('btnStartGame'),
+
+        headerRoundBadge: document.getElementById('headerRoundBadge'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnOpenHistory: document.getElementById('btnOpenHistory'),
+        historyBadgeDot: document.getElementById('historyBadgeDot'),
+        btnToggleHide: document.getElementById('btnToggleHide'),
+        btnWakeLock: document.getElementById('btnWakeLock'),
+        btnFinishMenu: document.getElementById('btnFinishMenu'),
+        scoreboardGrid: document.getElementById('scoreboardGrid'),
+
+        toastContainer: document.getElementById('toastContainer'),
+        toastMessage: document.getElementById('toastMessage'),
+        toastUndoBtn: document.getElementById('toastUndoBtn'),
+
+        historyModal: document.getElementById('historyModal'),
+        btnCloseHistory: document.getElementById('btnCloseHistory'),
+        historyList: document.getElementById('historyList'),
+
+        revealModal: document.getElementById('revealModal'),
+        revealTitle: document.getElementById('revealTitle'),
+        revealBody: document.getElementById('revealBody'),
+        btnCloseReveal: document.getElementById('btnCloseReveal'),
+        btnNextRound: document.getElementById('btnNextRound'),
+        btnRematch: document.getElementById('btnRematch'),
+        btnNewSetup: document.getElementById('btnNewSetup'),
+        btnContinuePlaying: document.getElementById('btnContinuePlaying')
+      };
+
+      const ICONS = {
+        eyeOpen: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg><span class="hdr-label">Hide</span>',
+        eyeOff: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg><span class="hdr-label">Show</span>',
+        crown: '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20v-2H2v2zm2-4h16l2-10-5 4-5-7-5 7-5-4 2 10z"/></svg>'
+      };
+
+      /* ------------------------------------------------------------------------
+         PERSISTENCE
+         ------------------------------------------------------------------------ */
+      function saveState() {
+        try {
+          if (gameState) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length >= 2) {
+            return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      /* ------------------------------------------------------------------------
+         SETUP SCREEN
+         ------------------------------------------------------------------------ */
+      function renderSetup() {
+        const saved = loadSavedState();
+        if (saved) {
+          els.resumeBanner.classList.remove('hidden');
+          els.resumeSummary.textContent = `Round ${saved.round} · ${saved.players.length} players · ${saved.history.length} moves`;
+        } else {
+          els.resumeBanner.classList.add('hidden');
+        }
+
+        els.colorGrid.innerHTML = '';
+        TACTA_COLORS.forEach((color) => {
+          const idx = setupSelectedIds.indexOf(color.id);
+          const isSelected = idx !== -1;
+          const atMax = !isSelected && setupSelectedIds.length >= 6;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `color-chip${isSelected ? ' selected' : ''}`;
+          btn.disabled = atMax;
+          btn.style.setProperty('--chip-color', color.hex);
+          btn.style.setProperty('--chip-text', color.text);
+          btn.style.setProperty('--chip-tint', color.tintTop);
+
+          const displayName = (setupCustomNames[color.id] || '').trim() || color.name;
+
+          btn.innerHTML = `
+            <span class="chip-swatch">${isSelected ? idx + 1 : color.symbolSvg}</span>
+            <div class="chip-text-col">
+              <span class="chip-label">${escapeHtml(displayName)}</span>
+              <span class="chip-symbol-row">${color.symbolName}</span>
+            </div>
+          `;
+
+          btn.addEventListener('click', () => {
+            if (isSelected) {
+              setupSelectedIds = setupSelectedIds.filter((id) => id !== color.id);
+            } else if (setupSelectedIds.length < 6) {
+              setupSelectedIds.push(color.id);
+            }
+            renderSetup();
+          });
+
+          els.colorGrid.appendChild(btn);
+        });
+
+        // Custom Name Editor
+        if (setupShowNames && setupSelectedIds.length > 0) {
+          els.customNamesList.classList.remove('hidden');
+          els.customNamesList.innerHTML = '';
+          setupSelectedIds.forEach((id) => {
+            const color = TACTA_COLORS.find((c) => c.id === id);
+            const row = document.createElement('div');
+            row.className = 'custom-name-row';
+
+            const badge = document.createElement('span');
+            badge.className = 'custom-name-badge';
+            badge.style.backgroundColor = color.hex;
+            badge.style.color = color.text;
+            badge.innerHTML = color.symbolSvg;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'custom-name-input';
+            input.maxLength = 16;
+            input.placeholder = `${color.name} player name`;
+            input.value = setupCustomNames[id] || '';
+            input.addEventListener('input', (e) => {
+              setupCustomNames[id] = e.target.value;
+              const chipIdx = TACTA_COLORS.findIndex((c) => c.id === id);
+              const lbl = els.colorGrid.children[chipIdx]?.querySelector('.chip-label');
+              if (lbl) lbl.textContent = e.target.value.trim() || color.name;
+            });
+
+            row.appendChild(badge);
+            row.appendChild(input);
+            els.customNamesList.appendChild(row);
+          });
+        } else {
+          els.customNamesList.classList.add('hidden');
+        }
+
+        els.toggleNamesLabel.textContent = setupShowNames ? 'Done' : 'Edit Names';
+        els.btnStartGame.disabled = setupSelectedIds.length < 2;
+        els.btnStartGame.textContent = setupSelectedIds.length < 2
+          ? 'Select at least 2 colors'
+          : `Start Game (${setupSelectedIds.length} Players)`;
+      }
+
+      /* ------------------------------------------------------------------------
+         GAMEPLAY ENGINE
+         ------------------------------------------------------------------------ */
+      function getStartingDots() {
+        if (setupDeckMode === 'custom') {
+          const val = parseInt(els.customDotsInput.value, 10);
+          return Number.isFinite(val) && val > 0 ? Math.min(999, val) : 63;
+        }
+        return parseInt(setupDeckMode, 10) || 63;
+      }
+
+      function startNewGame() {
+        const startDots = getStartingDots();
+        const players = setupSelectedIds.map((id) => {
+          const c = TACTA_COLORS.find((col) => col.id === id);
+          return {
+            id: c.id,
+            name: (setupCustomNames[id] || '').trim() || c.name,
+            score: startDots,
+            cumulativeScore: 0
+          };
+        });
+
+        gameState = {
+          round: 1,
+          startingDots: startDots,
+          hideScores: els.optHideScores.checked,
+          raceTo100: els.optRaceTo100.checked,
+          players,
+          history: [],
+          seqCounter: 0
+        };
+
+        saveState();
+        showScreen('game');
+        renderGame();
+      }
+
+      function applyDelta(playerId, delta) {
+        if (!gameState) return;
+        const player = gameState.players.find((p) => p.id === playerId);
+        if (!player) return;
+
+        const prevScore = player.score;
+        const newScore = Math.max(0, Math.min(gameState.startingDots, prevScore + delta));
+        const actualDelta = newScore - prevScore;
+
+        if (actualDelta === 0) {
+          showToast(delta < 0 ? `${player.name} is at 0` : `${player.name} is at max (${gameState.startingDots})`, false);
+          return;
+        }
+
+        player.score = newScore;
+        gameState.seqCounter += 1;
+
+        gameState.history.push({
+          id: `${Date.now()}_${gameState.seqCounter}`,
+          seq: gameState.seqCounter,
+          playerId: player.id,
+          delta: actualDelta,
+          prevScore,
+          newScore,
+          timestamp: Date.now()
+        });
+
+        saveState();
+        renderGame(playerId, actualDelta);
+      }
+
+      function undoLastMove() {
+        if (!gameState || gameState.history.length === 0) return;
+        const last = gameState.history.pop();
+        recomputeAllScores();
+        saveState();
+        renderGame(last.playerId, -last.delta);
+
+        const player = gameState.players.find((p) => p.id === last.playerId);
+        const sign = last.delta > 0 ? `+${last.delta}` : `${last.delta}`;
+        showToast(`Undid ${player ? player.name : ''} ${sign}`, false);
+      }
+
+      function revertHistoryEntry(entryId) {
+        if (!gameState) return;
+        const idx = gameState.history.findIndex((h) => h.id === entryId);
+        if (idx === -1) return;
+
+        const [removed] = gameState.history.splice(idx, 1);
+        recomputeAllScores();
+        saveState();
+        renderGame();
+        renderHistoryModal();
+
+        const player = gameState.players.find((p) => p.id === removed.playerId);
+        showToast(`Reverted #${removed.seq} (${player ? player.name : ''})`, false);
+      }
+
+      function recomputeAllScores() {
+        if (!gameState) return;
+        const running = {};
+        gameState.players.forEach((p) => { running[p.id] = gameState.startingDots; });
+
+        gameState.history.forEach((entry) => {
+          const prev = running[entry.playerId];
+          const next = Math.max(0, Math.min(gameState.startingDots, prev + entry.delta));
+          entry.prevScore = prev;
+          entry.newScore = next;
+          running[entry.playerId] = next;
+        });
+
+        gameState.players.forEach((p) => { p.score = running[p.id]; });
+      }
+
+      /* ------------------------------------------------------------------------
+         SCOREBOARD RENDERING
+         ------------------------------------------------------------------------ */
+      function renderGame(animPlayerId = null, animDelta = 0) {
+        if (!gameState) return;
+
+        const count = gameState.players.length;
+        const moveCount = gameState.history.length;
+
+        els.headerRoundBadge.textContent = `R${gameState.round} · ${moveCount}m`;
+        els.btnUndo.disabled = moveCount === 0;
+        els.historyBadgeDot.classList.toggle('hidden', moveCount === 0);
+
+        els.btnToggleHide.innerHTML = gameState.hideScores ? ICONS.eyeOff : ICONS.eyeOpen;
+        els.btnToggleHide.classList.toggle('active', gameState.hideScores);
+
+        // Set adaptive layout class based on player count
+        els.scoreboardGrid.className = `scoreboard-grid players-${count}`;
+
+        // Leader detection (only when visible and at least 1 move made)
+        const scores = gameState.players.map((p) => p.score);
+        const maxScore = Math.max(...scores);
+        const minScore = Math.min(...scores);
+        const showLeader = !gameState.hideScores && moveCount > 0 && maxScore !== minScore;
+
+        els.scoreboardGrid.innerHTML = '';
+
+        gameState.players.forEach((p) => {
+          const color = TACTA_COLORS.find((c) => c.id === p.id) || TACTA_COLORS[0];
+          const isLeader = showLeader && p.score === maxScore;
+          const covered = gameState.startingDots - p.score;
+
+          const card = document.createElement('div');
+          card.className = 'player-area';
+          card.style.setProperty('--p-color', color.hex);
+          card.style.setProperty('--p-text', color.text);
+          card.style.setProperty('--p-tint-top', color.tintTop);
+          card.style.setProperty('--p-tint-bot', color.tintBot);
+          card.style.setProperty('--p-border', color.border);
+          card.style.setProperty('--p-highlight', color.highlight);
+
+          const isAnimating = animPlayerId === p.id && animDelta !== 0;
+          const popClass = (isAnimating && !gameState.hideScores)
+            ? (animDelta < 0 ? ' pop-deduct' : ' pop-add')
+            : '';
+
+          const deltaBadgeHtml = isAnimating
+            ? `<span class="delta-float ${animDelta < 0 ? 'neg' : 'pos'}">${animDelta > 0 ? '+' + animDelta : animDelta}</span>`
+            : '';
+
+          const scoreDisplay = gameState.hideScores ? '••' : p.score;
+          const coveredDisplay = gameState.hideScores ? 'Hidden' : `−${covered} covered`;
+
+          card.innerHTML = `
+            <div class="player-top">
+              <div class="player-id-group">
+                <span class="symbol-badge">${color.symbolSvg}</span>
+                <span class="player-name">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="badges-right">
+                ${isLeader ? `<span class="leader-pill">${ICONS.crown} Lead</span>` : ''}
+                ${gameState.raceTo100 ? `<span class="match-pill">Σ ${p.cumulativeScore}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="score-hero">
+              <div class="score-num-wrap">
+                <span class="score-num${gameState.hideScores ? ' hidden-score' : ''}${popClass}">${scoreDisplay}</span>
+                ${deltaBadgeHtml}
+              </div>
+              <span class="covered-sub">${coveredDisplay}</span>
+            </div>
+
+            <div class="controls-group">
+              <button type="button" class="ctrl-btn deduct" data-delta="-1" ${p.score === 0 ? 'disabled' : ''}>-1</button>
+              <button type="button" class="ctrl-btn deduct" data-delta="-2" ${p.score === 0 ? 'disabled' : ''}>-2</button>
+              <button type="button" class="ctrl-btn deduct" data-delta="-3" ${p.score === 0 ? 'disabled' : ''}>-3</button>
+              <button type="button" class="ctrl-btn deduct" data-delta="-4" ${p.score === 0 ? 'disabled' : ''}>-4</button>
+              <button type="button" class="ctrl-btn add" data-delta="1" ${p.score === gameState.startingDots ? 'disabled' : ''}>+1</button>
+            </div>
+          `;
+
+          card.querySelectorAll('button[data-delta]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const delta = parseInt(btn.getAttribute('data-delta'), 10);
+              applyDelta(p.id, delta);
+            });
+          });
+
+          els.scoreboardGrid.appendChild(card);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         HISTORY LOG MODAL
+         ------------------------------------------------------------------------ */
+      function renderHistoryModal() {
+        if (!gameState) return;
+        els.historyList.innerHTML = '';
+
+        if (gameState.history.length === 0) {
+          els.historyList.innerHTML = '<div class="history-empty">No moves recorded yet this round.</div>';
+          return;
+        }
+
+        [...gameState.history].reverse().forEach((entry) => {
+          const player = gameState.players.find((p) => p.id === entry.playerId);
+          const color = TACTA_COLORS.find((c) => c.id === entry.playerId) || TACTA_COLORS[0];
+          const sign = entry.delta > 0 ? `+${entry.delta}` : `${entry.delta}`;
+          const timeStr = new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const scoreFlow = gameState.hideScores ? '' : ` (${entry.prevScore} → ${entry.newScore})`;
+
+          const item = document.createElement('div');
+          item.className = 'history-item';
+          item.innerHTML = `
+            <div class="history-meta">
+              <span class="symbol-badge" style="width:20px;height:20px;background:${color.hex};color:${color.text};">${color.symbolSvg}</span>
+              <span>#${entry.seq} ${escapeHtml(player ? player.name : entry.playerId)} <strong>${sign}</strong>${scoreFlow}</span>
+              <span class="history-time">${timeStr}</span>
+            </div>
+            <button type="button" class="revert-btn">Revert</button>
+          `;
+
+          item.querySelector('.revert-btn').addEventListener('click', () => revertHistoryEntry(entry.id));
+          els.historyList.appendChild(item);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         END OF ROUND / REVEAL MODAL
+         ------------------------------------------------------------------------ */
+      function openRevealModal() {
+        if (!gameState) return;
+        els.revealTitle.textContent = `Round ${gameState.round} Standings`;
+
+        const ranked = [...gameState.players].sort((a, b) => b.score - a.score);
+        const topScore = ranked[0].score;
+        const winners = ranked.filter((p) => p.score === topScore);
+        const winnerNames = winners.map((w) => w.name).join(' & ');
+
+        let html = `
+          <div class="winner-banner">
+            <div class="winner-label">${winners.length > 1 ? 'Tied for 1st Place' : 'Round Winner'}</div>
+            <div class="winner-name">${escapeHtml(winnerNames)} · ${topScore} pts</div>
+          </div>
+
+          <div class="standings-list">
+            ${ranked.map((p, idx) => {
+              const color = TACTA_COLORS.find((c) => c.id === p.id) || TACTA_COLORS[0];
+              const covered = gameState.startingDots - p.score;
+              return `
+                <div class="standing-row" style="--row-color:${color.hex}; --row-tint:${color.tintTop};">
+                  <div class="standing-left">
+                    <span class="rank-num">#${idx + 1}</span>
+                    <span class="symbol-badge" style="width:22px;height:22px;background:${color.hex};color:${color.text};">${color.symbolSvg}</span>
+                    <span>${escapeHtml(p.name)}</span>
+                  </div>
+                  <div class="standing-score">${p.score} <span style="font-size:0.75rem;color:rgba(255,255,255,0.65);font-weight:600;">(−${covered})</span></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        if (gameState.raceTo100) {
+          const projected = [...gameState.players]
+            .map((p) => ({ ...p, total: p.cumulativeScore + p.score }))
+            .sort((a, b) => b.total - a.total);
+          const hasChamp = projected[0].total >= 100;
+
+          html += `
+            <div class="race-section">
+              <div class="section-header">
+                <span class="section-title">Race to 100 Progress</span>
+                ${hasChamp ? '<span class="leader-pill">100+ Reached!</span>' : ''}
+              </div>
+              ${projected.map((p) => {
+                const color = TACTA_COLORS.find((c) => c.id === p.id) || TACTA_COLORS[0];
+                const pct = Math.min(100, Math.round((p.total / 100) * 100));
+                return `
+                  <div>
+                    <div class="race-row-top">
+                      <span>${escapeHtml(p.name)}</span>
+                      <span>${p.total} / 100</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${pct}%; background:${color.hex};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        els.revealBody.innerHTML = html;
+        els.btnNextRound.textContent = gameState.raceTo100
+          ? `Bank Scores & Start Round ${gameState.round + 1}`
+          : `Start Round ${gameState.round + 1}`;
+
+        openModal(els.revealModal);
+      }
+
+      function advanceNextRound() {
+        if (!gameState) return;
+        if (gameState.raceTo100) {
+          gameState.players.forEach((p) => { p.cumulativeScore += p.score; });
+        }
+        gameState.round += 1;
+        gameState.history = [];
+        gameState.seqCounter = 0;
+        gameState.players.forEach((p) => { p.score = gameState.startingDots; });
+        saveState();
+        closeModal(els.revealModal);
+        renderGame();
+        showToast(`Round ${gameState.round} started`, false);
+      }
+
+      function rematchSamePlayers() {
+        if (!gameState) return;
+        gameState.round = 1;
+        gameState.history = [];
+        gameState.seqCounter = 0;
+        gameState.players.forEach((p) => {
+          p.score = gameState.startingDots;
+          p.cumulativeScore = 0;
+        });
+        saveState();
+        closeModal(els.revealModal);
+        renderGame();
+        showToast('Fresh rematch started', false);
+      }
+
+      /* ------------------------------------------------------------------------
+         WAKE LOCK & UTILITIES
+         ------------------------------------------------------------------------ */
+      async function toggleWakeLock() {
+        if (!('wakeLock' in navigator)) {
+          showToast('Keep Awake not supported on this browser', false);
+          return;
+        }
+        if (wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch (e) {}
+          wakeLockSentinel = null;
+          els.btnWakeLock.classList.remove('wake-active');
+          showToast('Screen sleep restored', false);
+        } else {
+          try {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            els.btnWakeLock.classList.add('wake-active');
+            showToast('Screen will stay awake', false);
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+              els.btnWakeLock.classList.remove('wake-active');
+            });
+          } catch (e) {
+            showToast('Could not enable Keep Awake', false);
+          }
+        }
+      }
+
+      function showScreen(name) {
+        if (name === 'setup') {
+          els.setupScreen.classList.remove('hidden');
+          els.gameScreen.classList.add('hidden');
+          renderSetup();
+        } else {
+          els.setupScreen.classList.add('hidden');
+          els.gameScreen.classList.remove('hidden');
+        }
+      }
+
+      function openModal(el) { el.classList.add('open'); }
+      function closeModal(el) { el.classList.remove('open'); }
+
+      function showToast(msg, showUndo) {
+        els.toastMessage.textContent = msg;
+        els.toastUndoBtn.classList.toggle('hidden', !showUndo);
+        els.toastContainer.classList.add('visible');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toastContainer.classList.remove('visible'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ------------------------------------------------------------------------
+         EVENT LISTENERS
+         ------------------------------------------------------------------------ */
+      els.btnResumeGame.addEventListener('click', () => {
+        const saved = loadSavedState();
+        if (saved) {
+          gameState = saved;
+          showScreen('game');
+          renderGame();
+        }
+      });
+
+      els.btnDiscardSaved.addEventListener('click', () => {
+        gameState = null;
+        saveState();
+        renderSetup();
+      });
+
+      els.btnToggleNames.addEventListener('click', () => {
+        setupShowNames = !setupShowNames;
+        renderSetup();
+      });
+
+      els.deckSizeControl.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          els.deckSizeControl.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          setupDeckMode = btn.getAttribute('data-dots');
+          els.customDotsRow.classList.toggle('hidden', setupDeckMode !== 'custom');
+        });
+      });
+
+      els.btnStartGame.addEventListener('click', startNewGame);
+
+      els.btnUndo.addEventListener('click', undoLastMove);
+      els.toastUndoBtn.addEventListener('click', () => {
+        els.toastContainer.classList.remove('visible');
+        undoLastMove();
+      });
+
+      els.btnOpenHistory.addEventListener('click', () => {
+        renderHistoryModal();
+        openModal(els.historyModal);
+      });
+      els.btnCloseHistory.addEventListener('click', () => closeModal(els.historyModal));
+
+      els.btnToggleHide.addEventListener('click', () => {
+        if (!gameState) return;
+        gameState.hideScores = !gameState.hideScores;
+        saveState();
+        renderGame();
+        showToast(gameState.hideScores ? 'Live scores hidden' : 'Live scores visible', false);
+      });
+
+      els.btnWakeLock.addEventListener('click', toggleWakeLock);
+      els.btnFinishMenu.addEventListener('click', openRevealModal);
+      els.btnCloseReveal.addEventListener('click', () => closeModal(els.revealModal));
+      els.btnContinuePlaying.addEventListener('click', () => closeModal(els.revealModal));
+      els.btnNextRound.addEventListener('click', advanceNextRound);
+      els.btnRematch.addEventListener('click', rematchSamePlayers);
+      els.btnNewSetup.addEventListener('click', () => {
+        closeModal(els.revealModal);
+        showScreen('setup');
+      });
+
+      [els.historyModal, els.revealModal].forEach((m) => {
+        m.addEventListener('click', (e) => {
+          if (e.target === m) closeModal(m);
+        });
+      });
+
+      // Initialize
+      renderSetup();
+
+      // Graceful Service Worker registration for offline PWA hosting (e.g. GitHub Pages)
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
