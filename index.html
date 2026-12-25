@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tacta Counter" />
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#090b10" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0e14'/%3E%3Ccircle cx='58' cy='58' r='22' fill='%23ef4444'/%3E%3Ccircle cx='122' cy='58' r='22' fill='%233b82f6'/%3E%3Ccircle cx='58' cy='122' r='22' fill='%23eab308'/%3E%3Ccircle cx='122' cy='122' r='22' fill='%2322c55e'/%3E%3Ctext x='90' y='101' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' font-size='34' fill='%23ffffff'%3E63%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0e14'/%3E%3Ccircle cx='58' cy='58' r='22' fill='%23ef4444'/%3E%3Ccircle cx='122' cy='58' r='22' fill='%233b82f6'/%3E%3Ccircle cx='58' cy='122' r='22' fill='%23eab308'/%3E%3Ccircle cx='122' cy='122' r='22' fill='%2322c55e'/%3E%3Ctext x='90' y='101' text-anchor='middle' font-family='-apple-system,sans-serif' font-weight='900' font-size='34' fill='%23ffffff'%3E63%3C/text%3E%3C/svg%3E" />
@@ -14,7 +14,8 @@
   <style>
     /* ==========================================================================
        DESIGN TOKENS & RESET
-       Zero external dependencies, 100% offline-ready, iPhone-optimized.
+       Standard non-nested CSS for 100% iOS Safari compatibility.
+       Zero external dependencies, 100% offline-ready.
        ========================================================================== */
     :root {
       --bg-base: #090b10;
@@ -95,9 +96,12 @@
        ========================================================================== */
     .setup-screen {
       min-height: 100dvh;
-      max-width: 600px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: calc(var(--safe-top) + 18px) calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 28px) calc(var(--safe-left) + 16px);
+      padding-top: calc(var(--safe-top) + 18px);
+      padding-right: calc(var(--safe-right) + 16px);
+      padding-bottom: calc(110px + var(--safe-bottom));
+      padding-left: calc(var(--safe-left) + 16px);
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -105,7 +109,7 @@
 
     .setup-header {
       text-align: center;
-      padding: 4px 0;
+      padding: 4px 0 2px;
     }
 
     .brand-title {
@@ -125,6 +129,7 @@
       font-weight: 500;
     }
 
+    /* Resume Saved Game Banner */
     .resume-banner {
       background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(168, 85, 247, 0.16));
       border: 1px solid rgba(59, 130, 246, 0.45);
@@ -132,113 +137,118 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .resume-info strong {
       display: block;
       font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
       margin-bottom: 2px;
     }
 
-    /* Tactile Deduction Controls (Column Mode: 2x2 for -1/-2/-3/-4 + full-width +1 bar) */
-    .controls-group {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      width: 100%;
+    .resume-info span {
+      font-size: 0.82rem;
+      color: #cbd5e1;
     }
 
-    .ctrl-btn {
-      min-height: 46px;
-      border-radius: var(--radius-sm);
-      font-size: 1.05rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
+    .resume-actions {
       display: flex;
       align-items: center;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      flex: 1;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, background-color 0.1s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
-    .ctrl-btn.deduct {
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-    }
-
-    .ctrl-btn.deduct:active:not(:disabled) {
-      transform: scale(0.92);
-      background: var(--p-color);
-      color: var(--p-text);
-      border-color: var(--p-color);
-    }
-
-    .ctrl-btn.add {
-      grid-column: 1 / -1;
-      min-height: 36px;
-      background: rgba(0, 0, 0, 0.2);
-      border: 1px dashed rgba(255, 255, 255, 0.28);
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 0.9rem;
-    }
-
-    .ctrl-btn.add:active:not(:disabled) {
+    .btn-sm:active {
       transform: scale(0.96);
-      background: rgba(34, 197, 94, 0.35);
-      border-color: #4ade80;
-      color: #ffffff;
     }
 
-    /* Compact Landscape Short-Height Tweaks (e.g. iPhone Landscape 375px-430px tall) */
-    @media (max-height: 460px) {
-      .game-header {
-        min-height: 42px;
-        padding-top: calc(var(--safe-top) + 3px);
-        padding-bottom: 3px;
-      }
-      .scoreboard-grid {
-        gap: 6px;
-        padding-top: 6px;
-        padding-bottom: calc(var(--safe-bottom) + 6px);
-      }
-      .player-area {
-        padding: 8px 8px 7px;
-      }
-      .score-num {
-        font-size: clamp(2.6rem, 10vh, 4.8rem);
-      }
-      .covered-sub {
-        margin-top: 2px;
-        font-size: 0.7rem;
-      }
-      .ctrl-btn {
-        min-height: 40px;
-        font-size: 0.96rem;
-      }
-      .ctrl-btn.add {
-        min-height: 30px;
-        font-size: 0.84rem;
-      }
+    .btn-primary-sm {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-ghost-sm {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+    }
+
+    /* Setup Section Cards */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .section-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* 2-Column Symmetrical Color Grid (7th item spans full width) */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
     }
 
     .color-chip {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 10px 11px;
-      min-height: 52px;
+      gap: 10px;
+      padding: 10px 12px;
+      min-height: 54px;
+      width: 100%;
       border-radius: var(--radius-md);
       background: var(--bg-surface-2);
-      border: 2px solid transparent;
+      border: 2px solid var(--border-subtle);
       transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
       text-align: left;
     }
 
+    .color-chip:last-child {
+      grid-column: 1 / -1;
+    }
+
     .color-chip:active:not(:disabled) {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .color-chip.selected {
@@ -248,16 +258,16 @@
     }
 
     .chip-swatch {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       background-color: var(--chip-color);
-      color: var(--chip-text, #fff);
+      color: var(--chip-text, #ffffff);
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 900;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
@@ -270,7 +280,7 @@
     }
 
     .chip-label {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       color: var(--text-primary);
       white-space: nowrap;
@@ -282,7 +292,7 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.65);
     }
 
@@ -290,18 +300,20 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: #60a5fa;
-      padding: 4px 8px;
-      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.3);
     }
 
     .custom-names-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border-subtle);
     }
 
@@ -312,8 +324,8 @@
     }
 
     .custom-name-badge {
-      width: 24px;
-      height: 24px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -323,13 +335,13 @@
 
     .custom-name-input {
       flex: 1;
-      height: 38px;
+      height: 40px;
       background: var(--bg-base);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       padding: 0 12px;
       color: var(--text-primary);
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       outline: none;
     }
 
@@ -340,10 +352,10 @@
     /* Deck Size Segmented Control */
     .segmented-control {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       background: var(--bg-base);
-      padding: 4px;
+      padding: 5px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
     }
@@ -361,10 +373,11 @@
     .seg-btn.active {
       background: var(--bg-elevated);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .seg-title {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--text-primary);
     }
@@ -377,24 +390,25 @@
     .custom-dots-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
       padding-top: 4px;
     }
 
     .custom-dots-row label {
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       color: var(--text-secondary);
       font-weight: 600;
     }
 
     .custom-dots-input {
-      width: 90px;
-      height: 36px;
+      width: 96px;
+      height: 38px;
       background: var(--bg-base);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
-      color: #fff;
-      font-size: 0.95rem;
+      color: #ffffff;
+      font-size: 0.96rem;
       font-weight: 700;
       text-align: center;
       outline: none;
@@ -404,7 +418,7 @@
     .toggle-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
     .toggle-row {
@@ -515,7 +529,10 @@
       flex-shrink: 0;
       background: rgba(9, 11, 16, 0.94);
       border-bottom: 1px solid var(--border-subtle);
-      padding: calc(var(--safe-top) + 6px) calc(var(--safe-right) + 10px) 6px calc(var(--safe-left) + 10px);
+      padding-top: calc(var(--safe-top) + 6px);
+      padding-right: calc(var(--safe-right) + 10px);
+      padding-bottom: 6px;
+      padding-left: calc(var(--safe-left) + 10px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -534,7 +551,7 @@
       font-size: 0.95rem;
       font-weight: 900;
       letter-spacing: 0.1em;
-      color: #fff;
+      color: #ffffff;
     }
 
     .round-pill {
@@ -546,6 +563,7 @@
       border: 1px solid var(--border-strong);
       color: #cbd5e1;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .header-controls {
@@ -595,7 +613,7 @@
     .hdr-btn.finish-btn {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #ffffff;
     }
 
     .hdr-label {
@@ -623,57 +641,77 @@
     }
 
     /* ==========================================================================
-       ADAPTIVE SCOREBOARD GRID
+       ADAPTIVE SCOREBOARD GRID (100% EQUAL-SIZED CARDS)
        ========================================================================== */
     .scoreboard-grid {
       flex: 1;
       min-height: 0;
       display: grid;
       gap: 8px;
-      padding: 8px calc(var(--safe-right) + 8px) calc(var(--safe-bottom) + 8px) calc(var(--safe-left) + 8px);
+      padding-top: 8px;
+      padding-right: calc(var(--safe-right) + 8px);
+      padding-bottom: calc(12px + var(--safe-bottom));
+      padding-left: calc(var(--safe-left) + 8px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
-    /* --- 2-4 PLAYERS: HORIZONTAL COLUMNS ON LANDSCAPE / TABLET / DESKTOP --- */
+    /* --- DEFAULT (LANDSCAPE / TABLET / DESKTOP >= 680px) --- */
     .scoreboard-grid.players-2 {
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: 1fr;
     }
 
     .scoreboard-grid.players-3 {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       grid-template-rows: 1fr;
     }
 
     .scoreboard-grid.players-4 {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: 1fr;
     }
 
-    /* --- NARROW PORTRAIT iPHONE OVERRIDES FOR 3-4 PLAYERS --- */
-    @media (max-width: 579px) and (orientation: portrait) {
-      .scoreboard-grid.players-3 {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: 1fr 1fr;
-      }
-      .scoreboard-grid.players-3 .player-area:nth-child(3) {
-        grid-column: 1 / -1;
-      }
-      .scoreboard-grid.players-4 {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: 1fr 1fr;
-      }
-    }
-
-    /* --- 5-6 PLAYERS: ALWAYS VERTICAL STACK --- */
     .scoreboard-grid.players-5,
     .scoreboard-grid.players-6 {
       grid-template-columns: 1fr;
-      grid-auto-rows: 1fr;
+      grid-auto-rows: minmax(80px, 1fr);
       gap: 7px;
     }
 
+    /* --- PORTRAIT MOBILE OVERRIDES (<= 679px AND PORTRAIT) --- */
+    @media (max-width: 679px) and (orientation: portrait) {
+      .scoreboard-grid.players-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: 1fr;
+      }
+
+      /* 3 players: 3 equal stacked horizontal rows (NEVER 2+1 split) */
+      .scoreboard-grid.players-3 {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, minmax(0, 1fr));
+      }
+
+      /* 4 players: 2x2 equal grid */
+      .scoreboard-grid.players-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+      }
+
+      /* 5-6 players: 5 or 6 equal stacked horizontal rows */
+      .scoreboard-grid.players-5 {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, minmax(0, 1fr));
+      }
+
+      .scoreboard-grid.players-6 {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(6, minmax(0, 1fr));
+      }
+    }
+
     /* ==========================================================================
-       RICH COLOR-TINTED PLAYER AREA (COLUMN MODE: 2-4 PLAYERS)
+       PLAYER CARD (BASE COLUMN STYLE FOR 2-4 PLAYERS)
        ========================================================================== */
     .player-area {
       position: relative;
@@ -691,6 +729,16 @@
       padding: 12px 10px 10px;
       overflow: hidden;
       min-height: 0;
+      min-width: 0;
+    }
+
+    .player-info-zone {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      min-width: 0;
     }
 
     .player-top {
@@ -709,8 +757,8 @@
     }
 
     .symbol-badge {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--p-color);
       color: var(--p-text);
@@ -722,7 +770,7 @@
     }
 
     .player-name {
-      font-size: clamp(0.92rem, 2.2vw, 1.15rem);
+      font-size: clamp(0.9rem, 2.2vw, 1.12rem);
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
@@ -747,7 +795,7 @@
       background: rgba(250, 204, 21, 0.22);
       border: 1px solid rgba(250, 204, 21, 0.6);
       color: #fef08a;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -761,6 +809,23 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.16);
       color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Race to 100 thin bar on card */
+    .card-race-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .card-race-fill {
+      height: 100%;
+      background: var(--p-color);
+      transition: width 0.25s ease;
     }
 
     /* MASSIVE ACROSS-THE-TABLE SCORE HERO */
@@ -783,7 +848,7 @@
     }
 
     .score-num {
-      font-size: clamp(3.6rem, 11vw, 7.2rem);
+      font-size: clamp(3.2rem, 10vw, 6.8rem);
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       line-height: 0.95;
@@ -802,13 +867,13 @@
 
     @keyframes scorePopDeduct {
       0% { transform: scale(1); }
-      35% { transform: scale(1.14); color: #fecaca; }
+      35% { transform: scale(1.12); color: #fecaca; }
       100% { transform: scale(1); color: #ffffff; }
     }
 
     @keyframes scorePopAdd {
       0% { transform: scale(1); }
-      35% { transform: scale(1.14); color: #bbf7d0; }
+      35% { transform: scale(1.12); color: #bbf7d0; }
       100% { transform: scale(1); color: #ffffff; }
     }
 
@@ -820,12 +885,12 @@
       animation: scorePopAdd 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Floating Delta Badge */
+    /* Floating Delta Badge (zero layout shift) */
     .delta-float {
       position: absolute;
-      right: -36px;
-      top: 4px;
-      font-size: 1.25rem;
+      right: -34px;
+      top: 0;
+      font-size: 1.15rem;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       padding: 2px 7px;
@@ -833,6 +898,7 @@
       pointer-events: none;
       animation: floatUpFade 0.85s ease-out forwards;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      z-index: 5;
     }
 
     .delta-float.neg {
@@ -856,19 +922,24 @@
       margin-top: 6px;
       font-size: 0.78rem;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.76);
       background: rgba(0, 0, 0, 0.28);
       padding: 2px 9px;
       border-radius: var(--radius-full);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    /* Tactile Deduction Controls (Column Mode) */
+    /* ==========================================================================
+       TACTILE DEDUCTION CONTROLS
+       Column Mode (2-4 players): 2x2 grid for -1/-2/-3/-4 + full-width +1 bar
+       ========================================================================== */
     .controls-group {
       display: grid;
-      grid-template-columns: repeat(3, 1fr) 0.78fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       width: 100%;
+      flex-shrink: 0;
     }
 
     .ctrl-btn {
@@ -891,24 +962,69 @@
     }
 
     .ctrl-btn.deduct:active:not(:disabled) {
-      transform: scale(0.92);
+      transform: scale(0.93);
       background: var(--p-color);
       color: var(--p-text);
       border-color: var(--p-color);
     }
 
     .ctrl-btn.add {
+      grid-column: 1 / -1;
+      min-height: 36px;
       background: rgba(0, 0, 0, 0.2);
       border: 1px dashed rgba(255, 255, 255, 0.28);
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 0.92rem;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 0.9rem;
     }
 
     .ctrl-btn.add:active:not(:disabled) {
-      transform: scale(0.92);
+      transform: scale(0.96);
       background: rgba(34, 197, 94, 0.35);
       border-color: #4ade80;
       color: #ffffff;
+    }
+
+    /* Portrait 3-Player Stacked Cards: Single horizontal row of -1,-2,-3,-4 + full-width +1 bar */
+    @media (max-width: 679px) and (orientation: portrait) {
+      .scoreboard-grid.players-3 .player-area {
+        padding: 10px 12px;
+      }
+      .scoreboard-grid.players-3 .score-num {
+        font-size: clamp(2.8rem, 11vw, 4.2rem);
+      }
+      .scoreboard-grid.players-3 .covered-sub {
+        margin-top: 3px;
+      }
+      .scoreboard-grid.players-3 .controls-group {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .scoreboard-grid.players-3 .ctrl-btn {
+        min-height: 44px;
+      }
+      .scoreboard-grid.players-3 .ctrl-btn.add {
+        grid-column: 1 / -1;
+        min-height: 32px;
+      }
+
+      /* Portrait 4-Player 2x2 Grid: Compact spacing so all 4 cards breathe */
+      .scoreboard-grid.players-4 .player-area {
+        padding: 10px 8px 8px;
+      }
+      .scoreboard-grid.players-4 .score-num {
+        font-size: clamp(2.8rem, 11vw, 4.2rem);
+      }
+      .scoreboard-grid.players-4 .covered-sub {
+        margin-top: 3px;
+        font-size: 0.72rem;
+      }
+      .scoreboard-grid.players-4 .ctrl-btn {
+        min-height: 42px;
+        font-size: 0.98rem;
+      }
+      .scoreboard-grid.players-4 .ctrl-btn.add {
+        min-height: 32px;
+        font-size: 0.85rem;
+      }
     }
 
     /* Compact Landscape Short-Height Tweaks (e.g. iPhone Landscape 375px-430px tall) */
@@ -921,98 +1037,147 @@
       .scoreboard-grid {
         gap: 6px;
         padding-top: 6px;
-        padding-bottom: calc(var(--safe-bottom) + 6px);
+        padding-bottom: calc(8px + var(--safe-bottom));
       }
       .player-area {
         padding: 8px 8px 7px;
       }
       .score-num {
-        font-size: clamp(2.8rem, 11vh, 5.2rem);
+        font-size: clamp(2.4rem, 10vh, 4.4rem);
       }
       .covered-sub {
         margin-top: 2px;
         font-size: 0.7rem;
       }
       .ctrl-btn {
-        min-height: 40px;
-        font-size: 0.96rem;
+        min-height: 38px;
+        font-size: 0.95rem;
+      }
+      .ctrl-btn.add {
+        min-height: 28px;
+        font-size: 0.82rem;
       }
     }
 
     /* ==========================================================================
-       5-6 PLAYER VERTICAL STACK MODE (HORIZONTAL ROW LAYOUT INSIDE EACH CARD)
+       5-6 PLAYER STACKED ROW CARDS (STRICT TWO-ZONE FLEX LAYOUT, ZERO OVERLAP)
        ========================================================================== */
     .scoreboard-grid.players-5 .player-area,
     .scoreboard-grid.players-6 .player-area {
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 10px;
+      padding: 8px 10px;
       gap: 10px;
+    }
+
+    /* Left Info Zone: Fixed 112px width, two clean vertical lines */
+    .scoreboard-grid.players-5 .player-info-zone,
+    .scoreboard-grid.players-6 .player-info-zone {
+      flex: 0 0 112px;
+      width: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
     }
 
     .scoreboard-grid.players-5 .player-top,
     .scoreboard-grid.players-6 .player-top {
-      flex: 1 1 28%;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 4px;
+      justify-content: flex-start;
+      gap: 5px;
     }
 
+    .scoreboard-grid.players-5 .symbol-badge,
+    .scoreboard-grid.players-6 .symbol-badge {
+      width: 18px;
+      height: 18px;
+    }
+
+    .scoreboard-grid.players-5 .symbol-badge svg,
+    .scoreboard-grid.players-6 .symbol-badge svg {
+      width: 10px;
+      height: 10px;
+    }
+
+    .scoreboard-grid.players-5 .player-name,
+    .scoreboard-grid.players-6 .player-name {
+      font-size: 13px;
+      line-height: 1.2;
+    }
+
+    .scoreboard-grid.players-5 .leader-pill,
+    .scoreboard-grid.players-6 .leader-pill {
+      padding: 1px 4px;
+      font-size: 0.58rem;
+    }
+
+    .scoreboard-grid.players-5 .leader-pill span,
+    .scoreboard-grid.players-6 .leader-pill span {
+      display: none;
+    }
+
+    .scoreboard-grid.players-5 .match-pill,
+    .scoreboard-grid.players-6 .match-pill {
+      display: none;
+    }
+
+    /* Bottom line of Left Info Zone: 34px score + compact -X covered beside it */
     .scoreboard-grid.players-5 .score-hero,
     .scoreboard-grid.players-6 .score-hero {
       flex: 0 0 auto;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 0 6px;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 0;
     }
 
     .scoreboard-grid.players-5 .score-num,
     .scoreboard-grid.players-6 .score-num {
-      font-size: clamp(2.5rem, 8vw, 3.6rem);
+      font-size: 34px;
+      line-height: 1;
     }
 
     .scoreboard-grid.players-5 .covered-sub,
     .scoreboard-grid.players-6 .covered-sub {
-      margin-top: 2px;
-      font-size: 0.68rem;
+      margin-top: 0;
+      font-size: 0.72rem;
       padding: 1px 6px;
-    }
-
-    .scoreboard-grid.players-5 .controls-group,
-    .scoreboard-grid.players-6 .controls-group {
-      flex: 0 0 auto;
-      width: auto;
-      grid-template-columns: repeat(4, minmax(36px, 48px)) minmax(34px, 44px);
-      gap: 4px;
-    }
-
-    .scoreboard-grid.players-5 .ctrl-btn,
-    .scoreboard-grid.players-6 .ctrl-btn {
-      min-height: 44px;
-      font-size: 0.92rem;
-    }
-
-    .scoreboard-grid.players-5 .ctrl-btn.add,
-    .scoreboard-grid.players-6 .ctrl-btn.add {
-      grid-column: auto;
-      min-height: 44px;
-      font-size: 0.86rem;
-    }
-
-    .scoreboard-grid.players-5 .ctrl-btn,
-    .scoreboard-grid.players-6 .ctrl-btn {
-      min-height: 44px;
-      font-size: 0.96rem;
     }
 
     .scoreboard-grid.players-5 .delta-float,
     .scoreboard-grid.players-6 .delta-float {
       right: -28px;
-      top: -4px;
-      font-size: 0.95rem;
+      top: -6px;
+      font-size: 0.88rem;
+      padding: 1px 5px;
+    }
+
+    /* Right Action Zone: -1, -2, -3, -4 + secondary +1 */
+    .scoreboard-grid.players-5 .controls-group,
+    .scoreboard-grid.players-6 .controls-group {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) 0.85fr;
+      gap: 5px;
+    }
+
+    .scoreboard-grid.players-5 .ctrl-btn,
+    .scoreboard-grid.players-6 .ctrl-btn {
+      min-height: 46px;
+      font-size: 0.96rem;
+    }
+
+    .scoreboard-grid.players-5 .ctrl-btn.add,
+    .scoreboard-grid.players-6 .ctrl-btn.add {
+      grid-column: auto;
+      min-height: 46px;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.68);
     }
 
     /* ==========================================================================
@@ -1046,7 +1211,7 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
       font-size: 0.84rem;
       font-weight: 700;
-      color: #fff;
+      color: #ffffff;
       white-space: nowrap;
     }
 
@@ -1058,7 +1223,7 @@
     }
 
     /* ==========================================================================
-       MODALS & BOTTOM SHEETS
+       MODALS & DRAWERS
        ========================================================================== */
     .modal-backdrop {
       position: fixed;
@@ -1211,7 +1376,7 @@
     .winner-name {
       font-size: 1.35rem;
       font-weight: 900;
-      color: #fff;
+      color: #ffffff;
     }
 
     .standings-list {
@@ -1297,13 +1462,13 @@
     .btn-secondary {
       background: var(--bg-surface-2);
       border: 1px solid var(--border-strong);
-      color: #fff;
+      color: #ffffff;
     }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+    .btn-subtle {
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
     }
   </style>
 </head>
@@ -1330,7 +1495,7 @@
       </div>
     </div>
 
-    <!-- 7-Color Selector (Max 6 Active) -->
+    <!-- 7-Color Selector (2-Column Rectangular Grid, Max 6 Active) -->
     <div class="section-card">
       <div class="section-header">
         <h2 class="section-title">Select Colors (2–6)</h2>
@@ -1410,7 +1575,7 @@
     <header class="game-header">
       <div class="header-brand">
         <span class="header-title">TACTA</span>
-        <span class="round-pill" id="headerRoundBadge">R1</span>
+        <span class="round-pill" id="headerRoundBadge">R1 · 0m</span>
       </div>
       <div class="header-controls">
         <button id="btnUndo" class="hdr-btn icon-only" type="button" title="Undo Last Move" disabled>
@@ -1481,9 +1646,9 @@
         <button id="btnNextRound" class="btn-cta" type="button">Next Round</button>
         <div class="footer-btn-row">
           <button id="btnRematch" class="btn-modal btn-secondary" type="button">Rematch</button>
-          <button id="btnNewSetup" class="btn-modal btn-secondary" type="button">New Setup</button>
+          <button id="btnNewSetup" class="btn-modal btn-secondary" type="button">New Game</button>
         </div>
-        <button id="btnContinuePlaying" class="btn-modal btn-danger" type="button" style="background:transparent; border-color:var(--border-subtle); color:var(--text-secondary);">Resume Current Round</button>
+        <button id="btnContinuePlaying" class="btn-modal btn-subtle" type="button">Resume Current Round</button>
       </div>
     </div>
   </div>
@@ -1497,7 +1662,7 @@
 
       const STORAGE_KEY = 'tacta_tabletop_v2';
 
-      // 7 Selectable Tacta Colors (up to 6 active players) with high-contrast dark tints & geometric symbols
+      // 7 Selectable Tacta Colors (up to 6 active players)
       const TACTA_COLORS = [
         {
           id: 'red', name: 'Red', hex: '#ef4444', text: '#ffffff',
@@ -1559,6 +1724,7 @@
       // Active Game State
       let gameState = null;
       let toastTimer = null;
+      let elapsedTimerInterval = null;
       let wakeLockSentinel = null;
 
       // DOM References
@@ -1754,6 +1920,7 @@
 
         gameState = {
           round: 1,
+          roundStartedAt: Date.now(),
           startingDots: startDots,
           hideScores: els.optHideScores.checked,
           raceTo100: els.optRaceTo100.checked,
@@ -1841,6 +2008,13 @@
         gameState.players.forEach((p) => { p.score = running[p.id]; });
       }
 
+      function updateRoundTimerBadge() {
+        if (!gameState) return;
+        const started = gameState.roundStartedAt || Date.now();
+        const mins = Math.max(0, Math.floor((Date.now() - started) / 60000));
+        els.headerRoundBadge.textContent = `R${gameState.round} · ${mins}m`;
+      }
+
       /* ------------------------------------------------------------------------
          SCOREBOARD RENDERING
          ------------------------------------------------------------------------ */
@@ -1849,15 +2023,16 @@
 
         const count = gameState.players.length;
         const moveCount = gameState.history.length;
+        const isRowMode = count >= 5;
 
-        els.headerRoundBadge.textContent = `R${gameState.round} · ${moveCount}m`;
+        updateRoundTimerBadge();
         els.btnUndo.disabled = moveCount === 0;
         els.historyBadgeDot.classList.toggle('hidden', moveCount === 0);
 
         els.btnToggleHide.innerHTML = gameState.hideScores ? ICONS.eyeOff : ICONS.eyeOpen;
         els.btnToggleHide.classList.toggle('active', gameState.hideScores);
 
-        // Set adaptive layout class based on player count
+        // Adaptive grid class based on player count
         els.scoreboardGrid.className = `scoreboard-grid players-${count}`;
 
         // Leader detection (only when visible and at least 1 move made)
@@ -1892,26 +2067,35 @@
             : '';
 
           const scoreDisplay = gameState.hideScores ? '••' : p.score;
-          const coveredDisplay = gameState.hideScores ? 'Hidden' : `−${covered} covered`;
+          const coveredDisplay = gameState.hideScores
+            ? 'Hidden'
+            : (isRowMode ? `−${covered}` : `−${covered} covered`);
+
+          const raceBarHtml = gameState.raceTo100
+            ? `<div class="card-race-track"><div class="card-race-fill" style="width:${Math.min(100, Math.round((p.cumulativeScore / 100) * 100))}%"></div></div>`
+            : '';
 
           card.innerHTML = `
-            <div class="player-top">
-              <div class="player-id-group">
-                <span class="symbol-badge">${color.symbolSvg}</span>
-                <span class="player-name">${escapeHtml(p.name)}</span>
+            ${raceBarHtml}
+            <div class="player-info-zone">
+              <div class="player-top">
+                <div class="player-id-group">
+                  <span class="symbol-badge">${color.symbolSvg}</span>
+                  <span class="player-name">${escapeHtml(p.name)}</span>
+                </div>
+                <div class="badges-right">
+                  ${isLeader ? `<span class="leader-pill">${ICONS.crown}<span> Lead</span></span>` : ''}
+                  ${gameState.raceTo100 ? `<span class="match-pill">Σ ${p.cumulativeScore}</span>` : ''}
+                </div>
               </div>
-              <div class="badges-right">
-                ${isLeader ? `<span class="leader-pill">${ICONS.crown} Lead</span>` : ''}
-                ${gameState.raceTo100 ? `<span class="match-pill">Σ ${p.cumulativeScore}</span>` : ''}
-              </div>
-            </div>
 
-            <div class="score-hero">
-              <div class="score-num-wrap">
-                <span class="score-num${gameState.hideScores ? ' hidden-score' : ''}${popClass}">${scoreDisplay}</span>
-                ${deltaBadgeHtml}
+              <div class="score-hero">
+                <div class="score-num-wrap">
+                  <span class="score-num${gameState.hideScores ? ' hidden-score' : ''}${popClass}">${scoreDisplay}</span>
+                  ${deltaBadgeHtml}
+                </div>
+                <span class="covered-sub">${coveredDisplay}</span>
               </div>
-              <span class="covered-sub">${coveredDisplay}</span>
             </div>
 
             <div class="controls-group">
@@ -2050,6 +2234,7 @@
           gameState.players.forEach((p) => { p.cumulativeScore += p.score; });
         }
         gameState.round += 1;
+        gameState.roundStartedAt = Date.now();
         gameState.history = [];
         gameState.seqCounter = 0;
         gameState.players.forEach((p) => { p.score = gameState.startingDots; });
@@ -2062,6 +2247,7 @@
       function rematchSamePlayers() {
         if (!gameState) return;
         gameState.round = 1;
+        gameState.roundStartedAt = Date.now();
         gameState.history = [];
         gameState.seqCounter = 0;
         gameState.players.forEach((p) => {
@@ -2106,10 +2292,17 @@
         if (name === 'setup') {
           els.setupScreen.classList.remove('hidden');
           els.gameScreen.classList.add('hidden');
+          if (elapsedTimerInterval) {
+            clearInterval(elapsedTimerInterval);
+            elapsedTimerInterval = null;
+          }
           renderSetup();
         } else {
           els.setupScreen.classList.add('hidden');
           els.gameScreen.classList.remove('hidden');
+          if (!elapsedTimerInterval) {
+            elapsedTimerInterval = setInterval(updateRoundTimerBadge, 15000);
+          }
         }
       }
 
@@ -2139,6 +2332,7 @@
         const saved = loadSavedState();
         if (saved) {
           gameState = saved;
+          if (!gameState.roundStartedAt) gameState.roundStartedAt = Date.now();
           showScreen('game');
           renderGame();
         }
